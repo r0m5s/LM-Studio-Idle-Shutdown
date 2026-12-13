@@ -1,0 +1,15 @@
+[Unit]
+Description=idle-shutdown daemon - monitors LM Studio and shuts down idle devices
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/idle-shutdown
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Runs as the logged-in user (no User/Group needed for --user services)
+
+[Install]
+WantedBy=default.target
