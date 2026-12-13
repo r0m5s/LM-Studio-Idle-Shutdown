@@ -1,6 +1,6 @@
-# idle-shutdown
+# LM-Studio Idle Shutdown
 
-A Go daemon that monitors whether [LM Studio](https://lmstudio.ai) has loaded models via its remote API and automatically shuts down the local machine when it becomes idle.
+A Linux Go daemon that monitors whether [LM Studio](https://lmstudio.ai) has loaded models via its remote API and automatically shuts down the local machine when it becomes idle.
 
 ## Overview
 
