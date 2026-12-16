@@ -57,6 +57,26 @@ systemctl --user enable --now idle-shutdown.service
 
 Check status with `systemctl --user status idle-shutdown.service`.
 
+### Fedora / KDE Polkit Configuration
+
+On Fedora with KDE (or other systems using polkit), the `shutdown` command may prompt for interactive authentication via PolicyKit. To allow your user to power off without a password, create a polkit rule:
+
+```bash
+sudo tee /etc/polkit-1/rules.d/50-youruser-poweroff.rules << 'EOF'
+// Allow <youruser> to power off, reboot, halt without interactive auth
+polkit.addRule(function(action, subject) {
+    if (subject.user == "<youruser>" &&
+        (action.id == "org.freedesktop.login1.power-off" ||
+         action.id == "org.freedesktop.login1.reboot" ||
+         action.id == "org.freedesktop.login1.halt")) {
+        return polkit.Result.YES;
+    }
+});
+EOF
+```
+
+Replace `<youruser>` with your actual username. After creating the rule, log out and back in (or restart polkit) for it to take effect.
+
 ## Dependencies
 
 - **Standard library only** — no external dependencies
@@ -94,26 +114,6 @@ The behavior of the daemon is controlled entirely by these configuration values 
 - **Shutdown command**: Defaults to `shutdown -h now`. Adjust `ShutdownCommand` and `ShutdownArgs` for your OS.
 - **Permissions**: May require `sudo` depending on how LM Studio runs (fallback to `sudo shutdown -h now` is built in).
 - **Remote API**: The program queries a remote endpoint (`RemoteAPIBaseURL`) rather than localhost; configure the URL for your setup. If LM Studio is not running and the API is unreachable, the daemon waits `UnreachableRetryDelay` before retrying instead of shutting down immediately.
-
-### Fedora / KDE Polkit Configuration
-
-On Fedora with KDE (or other systems using polkit), the `shutdown` command may prompt for interactive authentication via PolicyKit. To allow your user to power off without a password, create a polkit rule:
-
-```bash
-sudo tee /etc/polkit-1/rules.d/50-youruser-poweroff.rules << 'EOF'
-// Allow <youruser> to power off, reboot, halt without interactive auth
-polkit.addRule(function(action, subject) {
-    if (subject.user == "<youruser>" &&
-        (action.id == "org.freedesktop.login1.power-off" ||
-         action.id == "org.freedesktop.login1.reboot" ||
-         action.id == "org.freedesktop.login1.halt")) {
-        return polkit.Result.YES;
-    }
-});
-EOF
-```
-
-Replace `<youruser>` with your actual username. After creating the rule, log out and back in (or restart polkit) for it to take effect.
 
 ## Testing
 
